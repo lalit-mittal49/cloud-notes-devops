@@ -45,6 +45,17 @@ def test_normalize_postgres_url():
     assert _normalize_database_url(None) == "sqlite:///./notes.db"
 
 
+def test_postgres_engine_driver_available():
+    """Ensure SQLAlchemy can load the PostgreSQL driver without error."""
+    from sqlalchemy import create_engine
+
+    from app.config import _normalize_database_url
+
+    engine = create_engine(_normalize_database_url("postgres://user:pass@localhost:5432/db"))
+    assert engine.dialect.name == "postgresql"
+    engine.dispose()
+
+
 def test_health_endpoint(client):
     """Health check returns 200 with DB connectivity details."""
     response = client.get("/health")

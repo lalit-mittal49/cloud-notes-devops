@@ -8,7 +8,8 @@ def _normalize_database_url(raw_url: str | None) -> str:
 
     Some cloud platforms (including older Render examples and Heroku) provide
     URLs starting with ``postgres://``, while SQLAlchemy 2.x requires
-    ``postgresql://``.
+    ``postgresql://``. Also explicitly handle SQLAlchemy 2.1's default
+    ``psycopg`` (v3) dialect.
     """
     if not raw_url or not raw_url.strip():
         return "sqlite:///./notes.db"
