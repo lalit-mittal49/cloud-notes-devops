@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CloudNotes — DevOps &amp; Cloud Demo</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-hover: #263449;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-hover: #0ea5e9;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem 4rem;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .brand h1 {
+      font-size: 1.9rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-top: 0.3rem;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.45rem 0.9rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--warning);
+    }
+
+    .dot.ok {
+      background: var(--success);
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
+    }
+
+    .dot.err {
+      background: var(--danger);
+    }
+
+    .card {
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 0.85rem;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"],
+    textarea,
+    select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.7rem 0.9rem;
+      font-size: 0.95rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--primary);
+    }
+
+    #note-title {
+      flex: 1 1 260px;
+    }
+
+    #note-priority {
+      flex: 0 0 140px;
+    }
+
+    #note-content {
+      width: 100%;
+      min-height: 70px;
+      resize: vertical;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      font-family: inherit;
+      font-weight: 600;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #082f49;
+      padding: 0.7rem 1.2rem;
+      font-size: 0.95rem;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .filters {
+      display: flex;
+      gap: 0.45rem;
+    }
+
+    .filter-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.85rem;
+      font-size: 0.85rem;
+    }
+
+    .filter-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .count {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .notes-list {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .note-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.1rem;
+      display: flex;
+      gap: 0.9rem;
+      align-items: flex-start;
+      transition: background 0.15s ease;
+    }
+
+    .note-item:hover {
+      background: var(--surface-hover);
+    }
+
+    .note-item.completed .note-title,
+    .note-item.completed .note-content {
+      text-decoration: line-through;
+      opacity: 0.55;
+    }
+
+    .note-check {
+      margin-top: 0.25rem;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--success);
+      cursor: pointer;
+    }
+
+    .note-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .note-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .note-title {
+      font-weight: 600;
+      font-size: 1rem;
+      word-break: break-word;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.18rem 0.5rem;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .badge-high {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+    }
+
+    .badge-medium {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fcd34d;
+    }
+
+    .badge-low {
+      background: rgba(34, 197, 94, 0.2);
+      color: #86efac;
+    }
+
+    .note-content {
+      margin-top: 0.35rem;
+      color: #cbd5e1;
+      font-size: 0.9rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .note-meta {
+      margin-top: 0.5rem;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .btn-delete {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      padding: 0.35rem 0.65rem;
+      font-size: 0.8rem;
+    }
+
+    .btn-delete:hover {
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.4);
+      background: rgba(239, 68, 68, 0.12);
+    }
+
+    .empty {
+      text-align: center;
+      padding: 2.2rem 1rem;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    .error-banner {
+      display: none;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fecaca;
+      padding: 0.7rem 0.95rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+    }
+
+    footer {
+      margin-top: 2rem;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    footer a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>CloudNotes</h1>
+        <p>Dockerized FastAPI Notes App &middot; Deployed on Render</p>
+      </div>
+      <div class="status-pill" id="status-pill" title="Live status from /health">
+        <span class="dot" id="status-dot"></span>
+        <span id="status-text">Checking system...</span>
+      </div>
+    </header>
+
+    <div class="error-banner" id="error-banner"></div>
+
+    <section class="card">
+      <form class="form-grid" id="note-form">
+        <div class="form-row">
+          <input
+            type="text"
+            id="note-title"
+            placeholder="Add a note or DevOps task (e.g. Write Dockerfile)..."
+            maxlength="120"
+            required
+          />
+          <select id="note-priority" aria-label="Priority">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+          </select>
+          <button type="submit" class="btn-primary">+ Add Note</button>
+        </div>
+        <textarea
+          id="note-content"
+          placeholder="Optional details..."
+          maxlength="1000"
+        ></textarea>
+      </form>
+    </section>
+
+    <div class="toolbar">
+      <div class="filters">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="active">Active</button>
+        <button class="filter-btn" data-filter="completed">Completed</button>
+      </div>
+      <span class="count" id="notes-count">0 notes</span>
+    </div>
+
+    <main class="notes-list" id="notes-list"></main>
+
+    <footer>
+      API Docs: <a href="/docs" target="_blank">/docs</a> &middot;
+      Health Endpoint: <a href="/health" target="_blank">/health</a>
+    </footer>
+  </div>
+
+  <script>
+    const state = {
+      filter: "all",
+      notes: [],
+    };
+
+    const form = document.getElementById("note-form");
+    const titleInput = document.getElementById("note-title");
+    const contentInput = document.getElementById("note-content");
+    const priorityInput = document.getElementById("note-priority");
+    const listEl = document.getElementById("notes-list");
+    const countEl = document.getElementById("notes-count");
+    const errorBanner = document.getElementById("error-banner");
+    const statusDot = document.getElementById("status-dot");
+    const statusText = document.getElementById("status-text");
+
+    function showError(message) {
+      errorBanner.textContent = message;
+      errorBanner.style.display = "block";
+      setTimeout(() => {
+        errorBanner.style.display = "none";
+      }, 4500);
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function formatDate(iso) {
+      const date = new Date(iso);
+      return date.toLocaleString(undefined, {
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    }
+
+    async function loadHealth() {
+      try {
+        const res = await fetch("/health");
+        const data = await res.json();
+        if (res.ok && data.database_connected) {
+          statusDot.className = "dot ok";
+          statusText.textContent = `${data.environment} · ${data.database} · v${data.version}`;
+        } else {
+          statusDot.className = "dot err";
+          statusText.textContent = "Degraded · DB unreachable";
+        }
+      } catch {
+        statusDot.className = "dot err";
+        statusText.textContent = "Offline";
+      }
+    }
+
+    async function loadNotes() {
+      try {
+        const params = new URLSearchParams();
+        if (state.filter === "active") params.set("completed", "false");
+        if (state.filter === "completed") params.set("completed", "true");
+        const query = params.toString() ? `?${params.toString()}` : "";
+
+        const res = await fetch(`/api/notes${query}`);
+        if (!res.ok) throw new Error("Failed to load notes");
+        state.notes = await res.json();
+        renderNotes();
+      } catch (err) {
+        showError(err.message);
+      }
+    }
+
+    function renderNotes() {
+      const count = state.notes.length;
+      countEl.textContent = `${count} ${count === 1 ? "note" : "notes"}`;
+
+      if (count === 0) {
+        listEl.innerHTML = `<div class="empty">No notes here yet. Add your first note above!</div>`;
+        return;
+      }
+
+      listEl.innerHTML = state.notes
+        .map(
+          (note) => `
+          <article class="note-item ${note.is_completed ? "completed" : ""}">
+            <input
+              type="checkbox"
+              class="note-check"
+              ${note.is_completed ? "checked" : ""}
+              aria-label="Toggle completed"
+              onchange="toggleNote(${note.id}, this.checked)"
+            />
+            <div class="note-body">
+              <div class="note-header">
+                <span class="note-title">${escapeHtml(note.title)}</span>
+                <span class="badge badge-${note.priority}">${note.priority}</span>
+              </div>
+              ${note.content ? `<p class="note-content">${escapeHtml(note.content)}</p>` : ""}
+              <div class="note-meta">Updated ${formatDate(note.updated_at)}</div>
+            </div>
+            <button class="btn-delete" onclick="deleteNote(${note.id})">Delete</button>
+          </article>
+        `
+        )
+        .join("");
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const title = titleInput.value.trim();
+      if (!title) return;
+
+      try {
+        const res = await fetch("/api/notes", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title,
+            content: contentInput.value.trim(),
+            priority: priorityInput.value,
+          }),
+        });
+        if (!res.ok) throw new Error("Could not create note.");
+        titleInput.value = "";
+        contentInput.value = "";
+        priorityInput.value = "medium";
+        await loadNotes();
+      } catch (err) {
+        showError(err.message);
+      }
+    });
+
+    async function toggleNote(id, isCompleted) {
+      try {
+        const res = await fetch(`/api/notes/${id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ is_completed: isCompleted }),
+        });
+        if (!res.ok) throw new Error("Could not update note.");
+        await loadNotes();
+      } catch (err) {
+        showError(err.message);
+      }
+    }
+
+    async function deleteNote(id) {
+      try {
+        const res = await fetch(`/api/notes/${id}`, { method: "DELETE" });
+        if (!res.ok) throw new Error("Could not delete note.");
+        await loadNotes();
+      } catch (err) {
+        showError(err.message);
+      }
+    }
+
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document
+          .querySelectorAll(".filter-btn")
+          .forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.filter = btn.dataset.filter;
+        loadNotes();
+      });
+    });
+
+    loadHealth();
+    loadNotes();
+    setInterval(loadHealth, 30000);
+  </script>
+</body>
+</html>

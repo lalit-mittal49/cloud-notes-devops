@@ -1,0 +1,29 @@
+# Render Blueprint (Infrastructure as Code)
+# Deploy from Render Dashboard: New + -> Blueprint -> Select your GitHub repo
+
+databases:
+  - name: cloudnotes-db
+    databaseName: cloudnotes
+    user: cloudnotes_user
+    plan: free
+    region: oregon
+
+services:
+  - type: web
+    name: cloudnotes-app
+    runtime: docker
+    plan: free
+    region: oregon
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: cloudnotes-db
+          property: connectionString
+      - key: APP_ENV
+        value: production
+      - key: APP_VERSION
+        value: 1.0.0
